@@ -204,9 +204,25 @@ if (expTabs.length > 0) {
 const expCards = document.querySelector(".exp-cards");
 const expScrollbar = document.querySelector(".exp-scrollbar");
 const expScrollbarThumb = document.querySelector(".exp-scrollbar-thumb");
+const expNavPrev = document.querySelector(".exp-cards-nav-prev");
+const expNavNext = document.querySelector(".exp-cards-nav-next");
 if (expCards && expScrollbar && expScrollbarThumb) {
+  // 每次按鈕捲動一張卡片的寬度（含間距）
+  const scrollByCard = (direction) => {
+    const card = expCards.querySelector(".exp-card");
+    const step = card ? card.offsetWidth + 20 : expCards.clientWidth * 0.8;
+    expCards.scrollBy({ left: direction * step, behavior: "smooth" });
+  };
+  expNavPrev?.addEventListener("click", () => scrollByCard(-1));
+  expNavNext?.addEventListener("click", () => scrollByCard(1));
+
   const updateScrollbar = () => {
     const scrollable = expCards.scrollWidth - expCards.clientWidth;
+    expNavPrev?.classList.toggle("is-hidden", expCards.scrollLeft <= 1);
+    expNavNext?.classList.toggle(
+      "is-hidden",
+      scrollable <= 0 || expCards.scrollLeft >= scrollable - 1,
+    );
     if (scrollable <= 0) {
       expScrollbar.classList.add("is-hidden");
       return;
@@ -222,4 +238,49 @@ if (expCards && expScrollbar && expScrollbarThumb) {
   expCards.addEventListener("scroll", updateScrollbar, { passive: true });
   window.addEventListener("resize", updateScrollbar);
   updateScrollbar();
+
+  // 電腦版滑鼠沒有橫向滾輪且原生捲軸已隱藏，因此支援按住滑鼠拖曳左右捲動
+  let isDragging = false;
+  let hasDragged = false;
+  let startX = 0;
+  let startScrollLeft = 0;
+
+  expCards.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    isDragging = true;
+    hasDragged = false;
+    startX = event.clientX;
+    startScrollLeft = expCards.scrollLeft;
+  });
+
+  window.addEventListener("pointermove", (event) => {
+    if (!isDragging) return;
+    const deltaX = event.clientX - startX;
+    if (Math.abs(deltaX) > 5) {
+      hasDragged = true;
+      expCards.classList.add("is-dragging");
+    }
+    expCards.scrollLeft = startScrollLeft - deltaX;
+  });
+
+  window.addEventListener("pointerup", () => {
+    isDragging = false;
+    expCards.classList.remove("is-dragging");
+  });
+
+  // 拖曳結束時避免誤觸卡片內的連結
+  expCards.addEventListener(
+    "click",
+    (event) => {
+      if (hasDragged) {
+        event.preventDefault();
+        event.stopPropagation();
+        hasDragged = false;
+      }
+    },
+    true,
+  );
+
+  // 避免拖曳時選取文字或拖出連結圖片
+  expCards.addEventListener("dragstart", (event) => event.preventDefault());
 }

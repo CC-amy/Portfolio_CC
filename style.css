@@ -867,6 +867,57 @@ main {
   gap: 20px;
   overflow-x: auto;
   scrollbar-width: none;
+  cursor: grab;
+}
+
+.exp-cards-wrap {
+  position: relative;
+}
+
+/* 左右按鈕：只有該方向還有被切掉的內容時才顯示 */
+.exp-cards-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0 0 3px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--card-shadow);
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.exp-cards-nav-prev {
+  left: 8px;
+}
+
+.exp-cards-nav-next {
+  right: 8px;
+}
+
+.exp-cards-nav.is-hidden {
+  display: none;
+}
+
+/* 手機版用手指滑動，不需要按鈕 */
+@media (max-width: 700px) {
+  .exp-cards-nav {
+    display: none;
+  }
+}
+
+.exp-cards.is-dragging {
+  cursor: grabbing;
+  user-select: none;
 }
 
 /* 隱藏瀏覽器原生捲軸，改用下方自製的短捲軸 */
@@ -1011,7 +1062,7 @@ main {
   position: relative;
   margin: 0;
   color: var(--ink);
-  font-size: clamp(14px, 1vw, 16px);
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
 }
@@ -1022,7 +1073,7 @@ main {
 }
 
 .capability-desc {
-  font-size: 14px;
+  font-size: clamp(14px, 1vw, 16px);
   text-align: justify;
   text-justify: center;
 }
